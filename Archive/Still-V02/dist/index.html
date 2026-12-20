@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07090f">
+<title>Still â€” A quiet space for your mind</title>
+<link rel="stylesheet" href="src/styles/tokens.css">
+<link rel="stylesheet" href="src/styles/app.css">
+<link rel="stylesheet" href="src/styles/session.css">
+<script defer src="src/experiences.js"></script>
+<script defer src="src/audio.js"></script>
+<script defer src="src/orb/shader.js"></script>
+<script defer src="src/orb/renderer.js"></script>
+<script defer src="src/main.js"></script>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 42 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="21" cy="19" rx="8" ry="16"/><ellipse cx="15" cy="23" rx="8" ry="16" transform="rotate(-45 15 23)"/><ellipse cx="27" cy="23" rx="8" ry="16" transform="rotate(45 27 23)"/></g></svg>Still</div>
+ <button id="sound" aria-label="Ambient sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg><span>Sound off</span></button>
+ <button id="settings" aria-label="Settings" data-icon="settings"></button>
+</header>
+<main>
+ <div class="intro home"><p id="hello"></p><h1>What do you need right now?</h1></div>
+ <button class="session" id="restore" hidden>Show session</button><h1 class="session" id="title" tabindex="-1"></h1>
+ <div class="sky" aria-hidden="true"><div class="stars"></div><div class="orb"><canvas></canvas></div></div>
+ <section class="home action">
+ <p id="support" aria-live="polite"></p>
+ <div class="glass"><button id="begin"><i data-icon="play"></i>Begin Session</button><button id="duration" aria-haspopup="dialog"><span>5 min</span><i data-icon="down"></i></button></div>
+ </section>
+ <nav class="home" aria-label="Choose an experience"></nav>
+ <section class="session controls">
+ <div id="guidance"><p id="guide" aria-live="polite"></p><span id="phase" role="timer"></span></div><div id="clock" role="timer"></div>
+ <div class="glass"><button id="toggle"></button></div>
+ <div class="tools"><button id="skip">Skip prompt</button><button id="minimal">Minimal view</button><button id="hideTime">Hide timer</button><button id="dark">Black screen</button><button id="end">End session</button></div>
+ <small id="hint" hidden>Tap anywhere or press a key to return.</small>
+ </section>
+</main>
+<dialog id="panel" aria-labelledby="heading"><div class="row"><h2 id="heading"></h2><button aria-label="Close" id="close" data-icon="close"></button></div>
+<form id="setup">
+ <div id="choices"></div>
+ <p id="about"></p>
+ <div id="lengths"></div>
+ <label id="customRow" hidden>Minutes (1–240)<input type="number" inputmode="numeric" id="custom" required min="1" max="240" step="1"></label>
+ <details id="shield"><summary>Distraction Shield</summary><p></p></details>
+ </form>
+ <div class="audioRow"><button id="mute"></button><label>Volume <output id="percent"></output><input type="range" min="0" max="100" id="volume"></label></div>
+ <p id="error" role="status"></p>
+ <div class="glass" id="launch"><button form="setup" type="submit" id="start"></button></div>
+<label id="reduce">Reduce motion<input type="checkbox" id="motion"></label>
+</dialog>
+<button id="black" hidden aria-label="Restore Sleep controls"></button>
+</body></html>

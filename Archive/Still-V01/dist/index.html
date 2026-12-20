@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07090f">
+<title>Still — A quiet space for your mind</title>
+<link rel="stylesheet" href="src/styles/tokens.css">
+<link rel="stylesheet" href="src/styles/app.css">
+<script defer src="src/orb/shader.js"></script>
+<script defer src="src/orb/renderer.js"></script>
+<script defer src="src/main.js"></script>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 42 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="21" cy="19" rx="8" ry="16"/><ellipse cx="15" cy="23" rx="8" ry="16" transform="rotate(-45 15 23)"/><ellipse cx="27" cy="23" rx="8" ry="16" transform="rotate(45 27 23)"/></g></svg>Still</div>
+ <button id="sound" aria-label="Ambient sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg><span>Sound off</span></button>
+ <button id="settings" aria-label="Settings" data-icon="settings"></button>
+</header>
+<main>
+ <div class="intro home"><p id="hello"></p><h1>What do you need right now?</h1></div>
+ <h1 class="session" id="title" tabindex="-1"></h1>
+ <div class="sky" aria-hidden="true"><div class="stars"></div><div class="orb"><canvas></canvas></div></div>
+ <section class="home action">
+ <p id="support" aria-live="polite"></p>
+ <div class="glass"><button id="begin"><i data-icon="play"></i>Begin Session</button><button id="duration" aria-haspopup="dialog"><span>5 min</span><i data-icon="down"></i></button></div>
+ </section>
+ <nav class="home" aria-label="Choose an experience"></nav>
+ <section class="session controls">
+ <p id="guide" aria-live="polite"></p><div id="clock" role="timer"></div>
+ <div class="glass"><button id="toggle"></button></div>
+ <button id="end">End session</button>
+ </section>
+</main>
+<dialog id="panel" aria-labelledby="heading"><div class="row"><h2 id="heading"></h2><button aria-label="Close" id="close" data-icon="close"></button></div>
+<div id="choices"></div>
+<label>Reduce motion<input type="checkbox" id="motion"></label>
+</dialog>
+</body></html>
