@@ -1,4 +1,7 @@
 [hidden]{display:none!important}
+.fallback{animation:stillFallback 10s ease-in-out infinite alternate}
+@keyframes stillFallback{from{transform:scale(.96) rotate(-2deg)}to{transform:scale(1.04) rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){.fallback{animation:none}}
 @property --glow{syntax:"<number>";inherits:true;initial-value:.17}
 :root{transition:--tint 1.15s ease,--glow 1.15s ease}
 .stars,body:before,.sky,header,.tools button,.controls>.glass,#hint,#clock,#title{transition:opacity 1s var(--ease)}
