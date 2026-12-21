@@ -215,7 +215,7 @@ function black(on){
 $('#dark').onclick=()=>black(true)
 $('#black').onclick=()=>black(false)
 document.addEventListener('keydown',e=>{
- if(panel.open||$('#focusPanel').open||!running)return
+ if(panel.open||$('#focusPanel').open||readyDialog.open||!running)return
  if(!$('#black').hidden){e.preventDefault();black(false)}
  else if(e.key==='Escape'){
   if(body.classList.contains('minimal'))$('#restore').click()
@@ -230,7 +230,53 @@ function reposition(change){
  const dy=before.top+before.height/2-after.top-after.height/2
  if(after.width&&Math.abs(dy)<innerHeight/2)el.animate([{transform:'translateY('+dy+'px) scale('+before.width/after.width+')'},{transform:'none'}],{duration:650,easing:'cubic-bezier(.2,.7,.25,1)'})
 }
-function startSession(){
+const readyDialog=$('#sessionReady')
+const preparationMs=4000
+let readyInterval,readyDeadline,returnFocus
+$('#readyCancel').onclick=()=>readyDialog.close()
+readyDialog.addEventListener('close',()=>{
+ if(readyDialog.open)return
+ clearInterval(readyInterval)
+ if(!playing&&returnFocus?.getClientRects().length)returnFocus.focus({preventScroll:true})
+})
+document.addEventListener('visibilitychange',()=>{
+ if(readyDialog.open){
+  readyDeadline=performance.now()+preparationMs
+  $('#readyCount').textContent='4'
+ }
+})
+window.addEventListener('pagehide',()=>{
+ clearInterval(readyInterval)
+ if(readyDialog.open)readyDialog.close()
+})
+function startSession(title=practice().title,onReady){
+ if(readyDialog.open)return
+ returnFocus=running?$('#toggle'):$('#begin')
+ $('#readyPractice').textContent=title
+ $('#readyTitle').textContent=title==='Deep Work'?'Choose one task':'Take a moment'
+ $('#readyHint').textContent=title==='Deep Work'
+  ?'Get your workspace ready. Your timer starts in four seconds.'
+  :'Get comfortable and breathe naturally. Your session starts in four seconds.'
+ $('#readyCount').textContent='4'
+ // Unlock optional audio during the tap. Playback starts with the session.
+ if(mode===0)focusUI.prepareAudio()
+ readyDialog.showModal()
+ readyDeadline=performance.now()+preparationMs
+ clearInterval(readyInterval)
+ readyInterval=setInterval(()=>{
+  if(document.hidden||!readyDialog.open)return
+  const remaining=readyDeadline-performance.now()
+  if(remaining>0){
+   textAt('#readyCount',String(Math.ceil(remaining/1000)))
+   return
+  }
+  clearInterval(readyInterval)
+  readyDialog.close()
+  onReady?.()
+  beginSessionClock()
+ },80)
+}
+function beginSessionClock(){
  if(!running)scrollPosition=scrollY
  clearInterval(interval)
  running=playing=true;elapsed=0;skipped=-1;done=false

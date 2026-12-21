@@ -55,5 +55,12 @@
 <label id="reduce">Reduce motion<input type="checkbox" id="motion"></label>
 </dialog>
 <button id="black" hidden aria-label="Restore Sleep controls"></button>
+<dialog id="sessionReady" aria-labelledby="readyTitle" aria-describedby="readyHint">
+ <p id="readyPractice"></p>
+ <h2 id="readyTitle">Take a moment</h2>
+ <p id="readyHint"></p>
+ <div id="readyCount" aria-hidden="true">4</div>
+ <button id="readyCancel" class="applyFocus" autofocus>Cancel</button>
+</dialog>
 <dialog id="focusPanel" aria-labelledby="fpTitle"><div class="row"><h2 id="fpTitle"></h2><button id="fpClose" aria-label="Close"></button></div><div id="fpContent"></div></dialog>
 </body></html>

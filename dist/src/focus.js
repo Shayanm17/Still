@@ -148,8 +148,9 @@ window.focusUI=(()=>{
   row.className='fpGrid';row.id='durations';content.append(row)
   for(const n of modes[0].practices[i].options){
    pressed(option('#durations',n+' min',()=>{
-    times[i]=n;if(i===0)save('focusMinutes',n);panel.close();choose(i)
-    if(next){body.classList.remove('focusDone');startSession()}
+    times[i]=n;if(i===0)save('focusMinutes',n);panel.close()
+    if(next)startSession('Deep Work',()=>{choose(i);body.classList.remove('focusDone')})
+    else choose(i)
    }),times[i]===n)
   }
  }
@@ -259,31 +260,25 @@ window.focusUI=(()=>{
   return {label:up?'Inhale':waiting?'Hold':'Exhale',level,
    count:Math.ceil((up?4:waiting?4+rest:8+rest)-p),waiting}
  }
- // A legato fifth with a quiet harmonic and a band of softened air.
+ // A soft rising and falling tone with a quiet harmonic.
  // The hold leaves a sustained, near-silent note instead of an alert.
  let instrument
  function playBreath(step,depth){
   if(!ctx)return
   if(!instrument){
-   const out=ctx.createGain(),filter=ctx.createBiquadFilter(),nodes=[]
+   const out=ctx.createGain(),nodes=[]
    out.gain.value=0;out.connect(master)
    for(const volume of [.13,.029]){
     const osc=ctx.createOscillator(),gain=ctx.createGain()
     gain.gain.value=volume;osc.connect(gain).connect(out)
     osc.start();nodes.push(osc)
    }
-   const noise=ctx.createBufferSource(),buffer=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate)
-   const data=buffer.getChannelData(0)
-   for(let i=0;i<data.length;i++)data[i]=(Math.random()-.5)*.54
-   noise.buffer=buffer;noise.loop=true;filter.type='bandpass';filter.Q.value=1.1
-   noise.connect(filter).connect(out);noise.start()
-   instrument={out,filter,nodes,noise}
+   instrument={out,nodes}
   }
-  const {out,nodes,filter}=instrument
+  const {out,nodes}=instrument
   clearTimeout(instrument.release);instrument.release=null
   const hz=196*Math.pow(1.5,step.level)
   curve(nodes[0].frequency,hz,.09);curve(nodes[1].frequency,hz*2.002,.09)
-  curve(filter.frequency,380+step.level*620,.12)
   const swell=Math.sqrt(Math.sin(Math.PI*step.level))
   curve(out.gain,mix.guide/100*depth*(step.waiting ? .09:.18+.65*swell),.1)
  }
@@ -292,7 +287,7 @@ window.focusUI=(()=>{
   const current=instrument
   curve(current.out.gain,0,.065)
   current.release=setTimeout(()=>{
-   for(const node of [...current.nodes,current.noise])node.stop()
+   for(const node of current.nodes)node.stop()
    current.out.disconnect();instrument=null
   },550)
  }
@@ -317,9 +312,12 @@ window.focusUI=(()=>{
    path.setAttribute('d',d+'Z')
   })
  }
+ function prepareAudio(){
+  if(Object.values(mix.levels).some(Boolean)||med()&&guidance==='Audio')unlock()
+ }
  function begin(){
   offset=0;mio.away();homeLabels();lastPaint=-1;previous=''
-  if(Object.values(mix.levels).some(Boolean)||med()&&guidance==='Audio')unlock()
+  prepareAudio()
   update()
  }
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
@@ -377,5 +375,5 @@ window.focusUI=(()=>{
   if(mode===0)homeLabels()
  }
  home()
- return {home,begin,tick,stop,transition:()=>lengths(true)}
+ return {home,prepareAudio,begin,tick,stop,transition:()=>lengths(true)}
 })()
