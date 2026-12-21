@@ -60,11 +60,15 @@ function livingOrb(canvas){
   if(active!==2&&!paused&&dt>56&&dt<180&&++slow>30&&quality>.61){quality*=.8;resize();slow=0}
   const blend=quiet?1:1-Math.exp(-Math.min(dt,80)/360)
   for(let i=0;i<12;i++)values[i]+=(presets[active][i]-values[i])*blend
-  if(!quiet&&!paused)phase+=Math.min(dt,80)*.001*values[9]
+  // Keep the Orb visibly alive on mobile refresh rates while preserving
+  // the slow mode-specific presets.
+  const focused=active===0&&session
+  const working=focused&&document.body.dataset.practice==='work'
+  if(!quiet&&!paused)phase+=Math.min(dt,80)*.001*values[9]*(working||focused&&document.body.dataset.guide==="Silent" ? .31 : focused ? .68:2.2)
   const box=session&&active===3
   const level=box?boxAt(seconds).level:0
-  const size=quiet?1:box ? .88+.22*level:1+.016*Math.sin(phase*3.1)
-  lightLevel=box&&!quiet ? .78+.22*level:1
+  const size=quiet||focused?1:box ? .88+.22*level:1+.016*Math.sin(phase*3.1)
+  lightLevel=working ? .76 : box&&!quiet ? .78+.22*level:1
   const interactive=!quiet&&!paused&&active!==2&&!box
   x+=((interactive?aimX:0)-x)*(quiet?1:blend)
   y+=((interactive?aimY:0)-y)*(quiet?1:blend)

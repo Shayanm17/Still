@@ -56,7 +56,9 @@ function select(i){
  $('.stars').style.opacity=particles
  document.body.dataset.view=selected().view
  orb.select(i)
- audio.change(selected().sound)
+ if(i===0)audio.off()
+ else audio.change(selected().sound)
+ window.focusUI?.home()
  updateHome()
 }
 
@@ -68,7 +70,7 @@ const shield={
  enter(){return false},leave(){}
 }
 const panel=$('#panel')
-let draft,choice,minutes,custom=false
+let draft,choice,minutes
 function updateHome(){
  const pref=preferences[mode]
  $('#duration span').textContent=pref.minutes+' min'
@@ -83,6 +85,11 @@ function soundLabels(){
  $('#sound span').textContent=audio.enabled?profile:'Sound off'
  $('#mute').textContent=profile+' · '+(audio.enabled?'On':'Off')
  $('#mute').setAttribute('aria-pressed',audio.enabled)
+ if(mode===0){
+  $('#sound span').textContent='Soundscape'
+  $('#sound').setAttribute('aria-label','Soundscape')
+  $('#sound').removeAttribute('aria-pressed')
+ }
  $('#volume').value=audio.level
  $('#percent').textContent=audio.level+'%'
 }
@@ -108,11 +115,9 @@ function option(parent,text,action){
  return button
 }
 function duration(n){
- custom=n===null
  minutes=n
- $('#customRow').hidden=$('#custom').disabled=!custom
  for(const el of $('#lengths').children)el.setAttribute('aria-pressed',el.value===String(n))
- $('#start').textContent=custom?'Start session':'Start · '+n+' min'
+ $('#start').textContent='Start · '+n+' min'
 }
 function prepare(i,initial=false){
  choice=i;draft=selected().practices[i]
@@ -123,11 +128,10 @@ function prepare(i,initial=false){
  for(const value of draft.options||[]){
   option('#lengths',value+' min',()=>duration(value)).value=value
  }
- if(draft.custom)option('#lengths','Custom',()=>{duration(null);$('#custom').focus()}).value='null'
- $('#custom').value=n
- duration(draft.custom&&!draft.options.includes(n)?null:n)
+ duration(n)
 }
 function openPanel(setup){
+ $('.audioRow').hidden=mode===0
  $('#heading').textContent=setup?selected().name:'Settings'
  $('#setup').hidden=$('#launch').hidden=!setup
  $('#reduce').hidden=setup
@@ -147,7 +151,7 @@ function openPanel(setup){
 }
 $('#setup').onsubmit=e=>{
  e.preventDefault()
- const n=custom?$('#custom').valueAsNumber:minutes
+ const n=minutes
  if(!Number.isInteger(n)||n<1||n>240)return
  preferences[mode]={practice:choice,minutes:n}
  panel.close();updateHome();startSession()
@@ -170,9 +174,10 @@ function textAt(id,value){
  if(node.textContent!==value)node.textContent=value
 }
 function controls(){
- const label=done?(practice().next?'Start Quick Focus · 15 min':'Restart'):playing?'Pause':'Resume'
+ const label=done?(practice().next?'Begin Deep Work':'Restart'):playing?'Pause':'Resume'
  $('#toggle').innerHTML=icon(playing?'pause':'play')+label
- $('#minimal').hidden=mode!==0||done
+ $('#minimal').hidden=mode!==0||done||practice().next===true
+ $('#toggle').hidden=mode===0&&done&&!practice().next
  $('#hideTime').hidden=$('#dark').hidden=!sleep()||done
  $('#hint').hidden=$('#dark').hidden
  $('#skip').hidden=done||(!practice().cues&&mode!==3)
@@ -210,7 +215,7 @@ function black(on){
 $('#dark').onclick=()=>black(true)
 $('#black').onclick=()=>black(false)
 document.addEventListener('keydown',e=>{
- if(panel.open||!running)return
+ if(panel.open||$('#focusPanel').open||!running)return
  if(!$('#black').hidden){e.preventDefault();black(false)}
  else if(e.key==='Escape'){
   if(body.classList.contains('minimal'))$('#restore').click()
@@ -236,7 +241,7 @@ function startSession(){
  reposition(()=>{body.classList.add('running');scrollTo(0,0)})
  $('#title').focus({preventScroll:true})
  body.classList.remove('idle')
- if(mode===0)shield.enter()
+ if(mode===0){shield.enter();focusUI.begin()}
  anchor=performance.now()
  orb.hide(false)
  controls();refresh();syncAudio();wakeControls()
@@ -270,7 +275,7 @@ function refresh(){
   const cue=p.cues.findLast(([at])=>elapsed>=at)
   if(cue&&cue[0]!==skipped&&elapsed-cue[0]<Math.min(21,total()/8))prompt=cue[1]
  }
- textAt('#guide',prompt);textAt('#phase',count)
+ if(mode!==0||!practice().next||!playing){textAt('#guide',prompt);textAt('#phase',count)}
  if(p.cues){
   $('#skip').disabled=!playing||!prompt
   if(sleep())$('#skip').hidden=done||!prompt||!playing
@@ -280,6 +285,7 @@ function refresh(){
   const light=(1-.84*elapsed/total())*Math.min(1,remaining/40)
   body.style.setProperty('--light',light.toFixed(3))
  }
+ if(mode===0)focusUI.tick()
  orb.sync(true,!playing,elapsed)
 }
 $('#skip').onclick=()=>{
@@ -293,7 +299,7 @@ $('#skip').onclick=()=>{
 }
 $('#toggle').onclick=()=>{
  if(done){
-  if(practice().next){preferences[0]={practice:0,minutes:15};updateHome()}
+  if(practice().next)return focusUI.transition()
   startSession();return
  }
  if(playing){refresh();if(done)return;clearInterval(interval);playing=false}
@@ -303,6 +309,7 @@ $('#toggle').onclick=()=>{
 function endSession(){
  clearInterval(interval);clearTimeout(idle)
  running=playing=done=false
+ if(mode===0)focusUI.stop()
  shield.leave();audio.off();syncAudio();soundLabels()
  minimal(false);black(false)
  body.style.removeProperty('--light')
@@ -314,4 +321,4 @@ $('#end').onclick=endSession
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden&&running){refresh();syncAudio();wakeControls()}
 })
-window.addEventListener('pagehide',()=>{shield.leave();audio.off();soundLabels()})
+window.addEventListener('pagehide',()=>{window.focusUI?.stop();shield.leave();audio.off();soundLabels()})

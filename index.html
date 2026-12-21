@@ -13,24 +13,30 @@
 <script defer src="src/orb/shader.js"></script>
 <script defer src="src/orb/renderer.js"></script>
 <script defer src="src/main.js"></script>
+<link rel="stylesheet" href="src/styles/focus.css">
+<link rel="stylesheet" href="src/styles/companion.css">
+<script defer src="src/companion.js"></script>
+<script defer src="src/focus.js"></script>
 </head>
 <body>
 <header>
  <div class="brand"><svg viewBox="0 0 42 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="21" cy="19" rx="8" ry="16"/><ellipse cx="15" cy="23" rx="8" ry="16" transform="rotate(-45 15 23)"/><ellipse cx="27" cy="23" rx="8" ry="16" transform="rotate(45 27 23)"/></g></svg>Still</div>
  <button id="sound" aria-label="Ambient sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg><span>Sound off</span></button>
+ <button id="allMute" aria-label="Mute all sounds" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="cross" d="m16 9 6 6m0-6-6 6"/></svg></button>
  <button id="settings" aria-label="Settings" data-icon="settings"></button>
 </header>
 <main>
  <div class="intro home"><p id="hello"></p><h1>What do you need right now?</h1></div>
  <button class="session" id="restore" hidden>Show session</button><h1 class="session" id="title" tabindex="-1"></h1>
- <div class="sky" aria-hidden="true"><div class="stars"></div><div class="orb"><canvas></canvas></div></div>
+ <div class="sky" aria-hidden="true"><div class="stars"></div><svg id="halo" viewBox="-150 -150 300 300" hidden></svg><div class="orb"><canvas></canvas></div></div>
  <section class="home action">
+ <div id="kinds" role="group" aria-label="Focus practice"><button>Focus Meditation</button><button>Deep Work</button></div>
  <p id="support" aria-live="polite"></p>
  <div class="glass"><button id="begin"><i data-icon="play"></i>Begin Session</button><button id="duration" aria-haspopup="dialog"><span>5 min</span><i data-icon="down"></i></button></div>
  </section>
  <nav class="home" aria-label="Choose an experience"></nav>
  <section class="session controls">
- <div id="guidance"><p id="guide" aria-live="polite"></p><span id="phase" role="timer"></span></div><div id="clock" role="timer"></div>
+ <div id="stage" hidden></div><div id="guidance"><p id="guide" aria-live="polite"></p><span id="phase" role="timer"></span></div><div id="clock" role="timer"></div>
  <div class="glass"><button id="toggle"></button></div>
  <div class="tools"><button id="skip">Skip prompt</button><button id="minimal">Minimal view</button><button id="hideTime">Hide timer</button><button id="dark">Black screen</button><button id="end">End session</button></div>
  <small id="hint" hidden>Tap anywhere or press a key to return.</small>
@@ -41,7 +47,6 @@
  <div id="choices"></div>
  <p id="about"></p>
  <div id="lengths"></div>
- <label id="customRow" hidden>Minutes (1–240)<input type="number" inputmode="numeric" id="custom" required min="1" max="240" step="1"></label>
  <details id="shield"><summary>Distraction Shield</summary><p></p></details>
  </form>
  <div class="audioRow"><button id="mute"></button><label>Volume <output id="percent"></output><input type="range" min="0" max="100" id="volume"></label></div>
@@ -50,4 +55,5 @@
 <label id="reduce">Reduce motion<input type="checkbox" id="motion"></label>
 </dialog>
 <button id="black" hidden aria-label="Restore Sleep controls"></button>
+<dialog id="focusPanel" aria-labelledby="fpTitle"><div class="row"><h2 id="fpTitle"></h2><button id="fpClose" aria-label="Close"></button></div><div id="fpContent"></div></dialog>
 </body></html>

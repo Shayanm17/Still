@@ -1,0 +1,68 @@
+#allMute .cross,#allMute[aria-pressed=true] .waves{display:none}
+#allMute[aria-pressed=true] .cross{display:block}
+#allMute[aria-pressed=true]{background:#263751;color:#dcecff;border-color:#95b9f299}
+#allMute{flex-shrink:0}
+#petDock{width:100%;height:0;position:relative;--petSize:clamp(90px,11svh,125px);--dockX:min(36%,27svh);--dockY:clamp(26px,5svh,76px)}
+#petDock #mio,#welcome{position:absolute;left:calc(50% + var(--dockX));translate:-50% 0}
+#petDock #mio{bottom:var(--dockY);width:var(--petSize);touch-action:pan-y}
+#welcome{bottom:calc(var(--dockY) + var(--petSize)*1.12);font-size:14px;color:#e3efff;border:1px solid #ffffff25;background:linear-gradient(150deg,#263854,#121c30);border-radius:18px 18px 18px 5px;padding:8px 14px;white-space:nowrap;animation:helloMio 8s both}
+@keyframes helloMio{0%{opacity:0;transform:translateY(4px)}8%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
+#mio{width:84px;flex-shrink:0;--lung:0;filter:drop-shadow(0 6px 12px #02091966);user-select:none}
+#mio svg{width:100%;height:auto;overflow:visible;stroke:none;fill:none}
+#mio g,#mio .hand{transform-box:fill-box;transform-origin:center}
+#mio .float{animation:drift 5s ease-in-out infinite}
+@keyframes drift{50%{transform:translateY(-4px)}}
+#mio .head{transform:perspective(380px) rotateY(var(--turn,0deg)) rotateX(var(--nod,0deg)) rotateZ(var(--roll,0deg));transition:transform .46s var(--ease)}
+#mio .visor{transform:translate(calc(var(--lookX,0px)*.65),calc(var(--lookY,0px)*.6));transition:transform .38s var(--ease)}
+#mio .gaze{transform:translate(var(--lookX,0px),var(--lookY,0px));transition:transform .19s ease-out;filter:drop-shadow(0 0 3px #72dcff75)}
+#mio .blink{animation:blinkMio 5.3s infinite}
+@keyframes blinkMio{0%,62%,67%,100%{transform:scaleY(1)}64%,65%{transform:scaleY(.08)}}
+#mio .neck{transform:translateY(calc(-7px * var(--lung))) rotate(calc(-4deg * var(--lung)));transition:transform .14s linear}
+#mio .torso{transform:scale(calc(1 + .1 * var(--lung)),calc(1 + .06 * var(--lung)))}
+#mio .lids{transition:transform .7s ease}
+#mio .joy,#mio .puff{display:none}
+#mio[data-face=Inhale] .lids{transform:scaleY(1.18)}
+#mio[data-face=Hold] .lids{transform:scaleY(.46)}
+#mio[data-face=Exhale] .lids{transform:scaleY(.12)}
+#mio:is([data-face=Inhale],[data-face=Exhale]) .smile,#mio:is(.happy,[data-face=happy]) .blink{display:none}
+#mio:is([data-face=Inhale],[data-face=Exhale]) .puff,#mio:is(.happy,[data-face=happy]) .joy{display:block}
+#mio[data-face=Inhale] .puff{transform-origin:80px 80px;transform:scale(.62)}
+#mio .hand{transform-origin:10% 12%}
+#petDock #mio .hand,#mio.happy .hand{animation:waveMio 2.8s .25s ease-in-out}
+@keyframes waveMio{20%,54%{transform:rotate(-136deg)}37%,70%{transform:rotate(-90deg)}}
+#mio.still *,#guidance #mio .float{animation-play-state:paused}
+#meet #mio{width:115px;margin:6px auto 16px}
+#focusPanel.meet{text-align:center}
+.meet small{color:#a7c7fd}
+#focusPanel.meet h3{font-size:21px;font-weight:550;margin:10px 0 19px;outline:none}
+#answers{display:grid;gap:8px}
+#answers button{background:#ffffff08;border:1px solid #ffffff20;border-radius:20px;min-height:48px}
+#skipMeet{color:#bfcce5;font-size:14px;margin-top:8px}
+#suggestions{margin-bottom:16px}
+[data-practice=meditate]:not(.running) .orb{height:94%}
+[data-practice=meditate] #halo{height:104%;stroke:#92deff;stroke-width:1.04;filter:drop-shadow(0 0 4px #559dff) drop-shadow(0 0 9px #5992fa85)}
+[data-practice=meditate] .sky{isolation:isolate}
+[data-practice=meditate].running #guidance{min-height:96px;gap:14px}
+[data-practice=meditate] #guide{max-width:320px}
+[data-practice=meditate] #guide:not(:empty){font-size:17px}
+[data-practice=meditate] #phase{min-width:1ch;color:#a6d9ff;font-size:25px;font-variant-numeric:tabular-nums}
+[data-practice=meditate] #phase:empty{display:none}
+[data-practice=meditate] #guidance:has(#phase:not(:empty)) #guide{font-size:23px;min-width:3.3em}
+#skipHold{color:#bcdafe;font-size:14px}
+#pauseChoice{font-size:15px}
+@media(max-width:680px){
+ #petDock{--petSize:clamp(56px,16vw,80px);--dockX:35%;--dockY:clamp(12px,3.8svh,38px)}
+ #welcome{font-size:12px;padding:6px 8px;bottom:calc(var(--dockY) + var(--petSize)*1.2)}
+ [data-view=focus] #sound{width:44px;padding:0;flex-shrink:0}
+ [data-view=focus] #sound span{display:none}
+ [data-practice=meditate].running .sky{height:min(35svh,72vw)}
+ [data-practice=meditate].running #guidance{min-height:89px;gap:9px}
+ #guidance #mio{width:72px}
+ [data-practice=meditate] #guide:not(:empty){max-width:60vw;font-size:15px}
+ [data-view=focus] #guideMode{padding:0 6px}
+}
+@media(max-width:360px){[data-view=focus] header{padding-inline:3vw;gap:3px}#welcome{font-size:11px}}
+@media(max-height:700px){[data-practice=meditate].running .sky{height:min(31svh,69vw)}#guidance #mio{width:62px}#petDock{--dockY:16px}}
+@media(prefers-reduced-motion:reduce){#mio *{transform:none!important}}
+.static #mio *{transform:none!important}
+

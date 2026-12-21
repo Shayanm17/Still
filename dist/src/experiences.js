@@ -3,15 +3,9 @@ const modes=[
  {name:'Focus',desc:'Find your flow.',color:'95 157 255',glow:.17,particles:.56,
   orb:[.025,.09,.43,.45,1,1,.12,.43,1,.30,.48,1],sound:'Brown noise',view:'focus',
   practices:[
-   {title:'Quick Focus',min:15,info:'Choose one task. Give it your attention until the timer ends.'},
-   {title:'Custom Focus',min:30,options:[15,30,45,60,90],custom:true,info:'Set aside an uninterrupted block for one task.'},
-   {title:'Pre-focus Meditation',min:5,next:true,info:'Settle in and choose a task before a 15-minute focus block.',cues:[
-    [0,'Find a comfortable position. Let the chair or floor support you.'],
-    [45,'Notice one breath, just as it is.'],
-    [95,'Choose one task. What would you like to have done when you finish?'],
-    [160,'If another task comes to mind, leave it for later.'],
-    [220,'Feel your feet on the floor. Return to this moment.'],
-    [275,'Picture the first small step you’ll take.']]}
+   {title:'Focus Meditation',min:10,options:[5,10,15],next:true,finish:'Ready when you are.',
+    stages:{5:[30,60,150,30,30],10:[60,120,300,60,60],15:[60,180,540,60,60]}},
+   {title:'Deep Work',min:30,options:[30,45,60,90,120],finish:'A moment well spent.'}
   ]},
  {name:'Calm',desc:'Quiet your mind.',color:'105 210 184',glow:.14,particles:.48,
   orb:[.02,.18,.22,.85,1,.83,.15,.78,.65,.19,.98,.89],sound:'Quiet tide',view:'guided',
