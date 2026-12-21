@@ -2,7 +2,7 @@ const presets=modes.map(m=>m.orb)
 function livingOrb(canvas){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'})
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- let active=0, phase=0, last=0,still=false,paused=false,session=false,seconds=0
+ let active=0, phase=0, last=0,still=false,paused=false,session=false
  let hidden=false,lightLevel=1,aimX=0,aimY=0,x=0,y=0
  let draw, frame,quality=1,slow=0
  const values=new Float32Array(presets[0])
@@ -65,11 +65,9 @@ function livingOrb(canvas){
   const focused=active===0&&session
   const working=focused&&document.body.dataset.practice==='work'
   if(!quiet&&!paused)phase+=Math.min(dt,80)*.001*values[9]*(working||focused&&document.body.dataset.guide==="Silent" ? .31 : focused ? .68:2.2)
-  const box=session&&active===3
-  const level=box?boxAt(seconds).level:0
-  const size=quiet||focused?1:box ? .88+.22*level:1+.016*Math.sin(phase*3.1)
-  lightLevel=working ? .76 : box&&!quiet ? .78+.22*level:1
-  const interactive=!quiet&&!paused&&active!==2&&!box
+  const size=quiet||focused?1:1+.016*Math.sin(phase*3.1)
+  lightLevel=working ? .76 : 1
+  const interactive=!quiet&&!paused&&active!==2
   x+=((interactive?aimX:0)-x)*(quiet?1:blend)
   y+=((interactive?aimY:0)-y)*(quiet?1:blend)
   if(x||y||!interactive)canvas.style.translate=x.toFixed(2)+'px '+y.toFixed(2)+'px'
@@ -99,5 +97,5 @@ function livingOrb(canvas){
   aimX=dx/r.height*12;aimY=dy/r.height*12
  },{passive:true})
  for(const event of ['pointerup','pointercancel','pointerleave'])document.addEventListener(event,resetAim)
- return {hide(flag){hidden=flag;resetAim();if(!flag)wake()},select(i){active=i;wake()},motion(off){still=off;wake()},sync(inSession,freeze,elapsed){session=inSession;paused=freeze;seconds=elapsed;if(!still&&!reduced.matches||freeze||!inSession)wake()}}
+ return {hide(flag){hidden=flag;resetAim();if(!flag)wake()},select(i){active=i;wake()},motion(off){still=off;wake()},sync(inSession,freeze){session=inSession;paused=freeze;if(!still&&!reduced.matches||freeze||!inSession)wake()}}
 }

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#07090f">
 <title>Still — A quiet space for your mind</title>
 <link rel="stylesheet" href="src/styles/tokens.css">
@@ -17,6 +17,8 @@
 <link rel="stylesheet" href="src/styles/companion.css">
 <script defer src="src/companion.js"></script>
 <script defer src="src/focus.js"></script>
+<link rel="stylesheet" href="src/styles/reflection.css">
+<script defer src="src/reflection.js"></script>
 </head>
 <body>
 <header>
@@ -43,15 +45,12 @@
  </section>
 </main>
 <dialog id="panel" aria-labelledby="heading"><div class="row"><h2 id="heading"></h2><button aria-label="Close" id="close" data-icon="close"></button></div>
-<form id="setup">
- <div id="choices"></div>
- <p id="about"></p>
- <div id="lengths"></div>
- <details id="shield"><summary>Distraction Shield</summary><p></p></details>
- </form>
- <div class="audioRow"><button id="mute"></button><label>Volume <output id="percent"></output><input type="range" min="0" max="100" id="volume"></label></div>
- <p id="error" role="status"></p>
- <div class="glass" id="launch"><button form="setup" type="submit" id="start"></button></div>
+<details id="shield"><summary>Distraction Shield</summary><p></p></details>
+<fieldset id="petPrefs"><legend>Pet Companion</legend>
+<label>Show Pet Companion<input id="showPet" type="checkbox"></label>
+<label>Pet size <output id="sizeValue"></output><input id="petSize" type="range" min="50" max="150" step="5"></label>
+<label>Pet animations<input id="petMotion" type="checkbox"></label>
+<button id="resetPet">Reset position</button></fieldset>
 <label id="reduce">Reduce motion<input type="checkbox" id="motion"></label>
 </dialog>
 <button id="black" hidden aria-label="Restore Sleep controls"></button>

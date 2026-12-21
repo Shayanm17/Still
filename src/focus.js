@@ -4,17 +4,16 @@ function stillSample(id,data){sampleData.set(id,data)}
 window.focusUI=(()=>{
  const panel=$('#focusPanel'),content=$('#fpContent'),halo=$('#halo')
  const layers={rain:'Gentle Rain',ocean:'Ocean Waves',forest:'Forest Ambience',wind:'Soft Wind',river:'Flowing Water',brown:'Brown Noise',pink:'Pink Noise',pad:'Soft Ambient Pad'}
- const presets={'Pure Focus':{brown:70,wind:10},'Rainy Desk':{rain:60,brown:20},'Ocean Flow':{ocean:50,pink:15},'Quiet Forest':{forest:40,wind:20},'Floating Space':{pad:35,pink:15},Silence:{}}
+ const soundSets=[{'Pure Focus':{brown:70,wind:10},'Rainy Desk':{rain:60,brown:20},'Ocean Flow':{ocean:50,pink:15},'Quiet Forest':{forest:40,wind:20},'Floating Space':{pad:35,pink:15},Silence:{}},
+  {'Ocean Calm':{ocean:45},'Gentle Forest':{forest:38,wind:12},'Peaceful River':{river:44},'Soft Breeze':{wind:38},'Warm Ambient':{pad:35,river:12},Silence:{}},
+  {'Midnight Rain':{rain:34},'Deep Night':{wind:25,brown:18},'Distant Ocean':{ocean:24},'Soft Pink Noise':{pink:22},'Floating Dreams':{pad:19,rain:13},Silence:{}}]
  const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('still-'+key))??fallback}catch{return fallback}}
  function save(key,val){try{localStorage.setItem('still-'+key,JSON.stringify(val))}catch{}}
- let mix=read('mix',{name:'Silence',levels:{},master:55,ambient:65,guide:54})
- let guidance=read('guidance','Visual'),kind=0,times=[10,30],preview=false,backup
+ const key=name=>mode?selected().id+'-'+name:name
+ let mix,guidance,kind=0,times,preview=false,backup
  const med=()=>kind===0
  const mio=makeCompanion()
  let hold=read('hold',true),offset=0
- const savedTime=read('focusMinutes',10)
- if([5,10,15].includes(savedTime))preferences[0].minutes=times[0]=savedTime
- updateHome()
  const buffers=new Map(),voices=new Map()
  let ctx,master,bed,limiter,previous='',previewFrame
  function curve(param,value,time=.13){param.setTargetAtTime(value,ctx.currentTime,time)}
@@ -89,10 +88,11 @@ window.focusUI=(()=>{
    voice.src?.stop();voice.gain.disconnect();voices.delete(id)
   },1100)
  }
+ function fade(){return running?Math.min(1,Math.max(0,total()-elapsed)/(sleep()?40:4)):1}
  function update(){
   if(!ctx)return
-  const audible=mode===0&&(running?playing:preview)
-  curve(master.gain,audible?mix.master/100:0,.085)
+  const audible=running?playing:preview
+  curve(master.gain,audible?mix.master/100*fade():0,.085)
   curve(bed.gain,mix.ambient/100)
   for(const id of Object.keys(layers))target(id,audible?(mix.levels[id]||0)/100*(id==='wind'?.4:1):0)
   if(!audible||!med()||guidance!=='Audio')hush()
@@ -118,37 +118,57 @@ window.focusUI=(()=>{
  }
  const pressed=(el,state)=>el.setAttribute('aria-pressed',state)
  function homeLabels(){
-  if(mode!==0)return
+
   if(!running){
    mio.home()
    halo.toggleAttribute('hidden',!med())
-   if(med()){paint(0,.55);halo.style.opacity='.82'}
+   if(med()){paint(0,.55);halo.style.opacity=mode===2?'.42':'.82'}
   }
   body.dataset.guide=guidance
   body.dataset.practice=med()?'meditate':'work'
-  Array.from($('#kinds').children).forEach((el,i)=>pressed(el,i===kind))
-  $('#support').textContent=med()?'Settle your attention.':'One task at a time.'
+  Array.from($('#kinds').children).forEach((el,i)=>mode&&i===1?el.removeAttribute('aria-pressed'):pressed(el,i===kind))
+  $('#support').textContent=mode?selected().desc:med()?'Settle your attention.':'One task at a time.'
   $('#guideMode').hidden=!med()||done&&running
   $('#guideMode').textContent=guidance+' guidance'
   $('#sound').title='Soundscape · '+mix.name
  }
  function choose(i){
-  kind=i;preferences[0]={practice:i,minutes:times[i]}
+  kind=i;preferences[mode]={practice:i,minutes:times[i]}
   updateHome();homeLabels()
  }
  function home(){
-  $('#kinds').hidden=$('#guideMode').hidden=mode!==0
-  if(mode!==0){mio.away();halo.setAttribute('hidden','');delete body.dataset.guide;delete body.dataset.practice;preview=false;update()}
-  else homeLabels()
+  preview=false
+  const presets=soundSets[mode],name=mode?Object.keys(presets)[0]:'Silence'
+  mix=read(key('mix'),{name,levels:{...presets[name]},master:55,ambient:65,guide:54})
+  guidance=read(key('guidance'),'Visual')
+  times=selected().practices.map((p,i)=>{
+   const n=read(key(i?'workMinutes':'focusMinutes'),p.min)
+   return p.options.includes(n)?n:p.min
+  })
+  const group=$('#kinds'),[first,second]=group.children
+  group.setAttribute('aria-label',selected().name+' practice')
+  first.textContent=selected().practices[0].title
+  second.textContent=selected().feature||'Deep Work'
+  if(mode){
+   const img=new Image()
+   img.alt='';img.src='assets/'+selected().id+'.svg'
+   second.prepend(img)
+  }
+  second.onclick=()=>mode?reflection.open():choose(1)
+  if(mode)second.removeAttribute('aria-pressed')
+  $('#sound span').textContent='Soundscape'
+  $('#sound').setAttribute('aria-label','Soundscape')
+  $('#sound').removeAttribute('aria-pressed')
+  choose(preferences[mode].practice);update()
  }
  function lengths(next=false){
   const i=next?1:kind
   open(next?'Begin Deep Work':'Session length','lengthPicker')
   const row=document.createElement('div')
   row.className='fpGrid';row.id='durations';content.append(row)
-  for(const n of modes[0].practices[i].options){
+  for(const n of selected().practices[i].options){
    pressed(option('#durations',n+' min',()=>{
-    times[i]=n;if(i===0)save('focusMinutes',n);panel.close()
+    times[i]=n;save(key(i?'workMinutes':'focusMinutes'),n);panel.close()
     if(next)startSession('Deep Work',()=>{choose(i);body.classList.remove('focusDone')})
     else choose(i)
    }),times[i]===n)
@@ -158,9 +178,9 @@ window.focusUI=(()=>{
   content.insertAdjacentHTML('beforeend','<div class="fpGrid" id="guideOptions"></div><p id="guideInfo"></p>')
   function render(){
    Array.from($('#guideOptions').children).forEach(el=>pressed(el,guidance===el.textContent))
-   $('#guideInfo').textContent={Visual:'Follow the expanding and softening halo.',Audio:'Follow a soft rising tone, a quiet pause and a falling tone.',Silent:'Rest your attention on your own natural breath.'}[guidance]
+   $('#guideInfo').textContent={Visual:'Follow the expanding and softening halo.',Audio:'Follow a soft rising and falling tone.',Silent:'Rest your attention on your own natural breath.'}[guidance]
   }
-  for(const g of ['Visual','Audio','Silent'])option('#guideOptions',g,()=>{guidance=g;save('guidance',g);render();homeLabels();if(running){unlock();update();tick()}})
+  for(const g of ['Visual','Audio','Silent'])option('#guideOptions',g,()=>{guidance=g;save(key('guidance'),g);render();homeLabels();if(running){unlock();update();tick()}})
   render()
  }
  function preparation(first){
@@ -169,7 +189,7 @@ window.focusUI=(()=>{
    mio.interview(content,times[0],guidance==='Audio',(n,withSound)=>{
     if(withSound)guidance='Audio'
     else if(guidance==='Audio')guidance='Visual'
-    save('guidance',guidance)
+    save(key('guidance'),guidance)
     times[0]=n;choose(0);save('focusMinutes',n);save('metMio',true)
     panel.close();startSession()
    })
@@ -177,6 +197,11 @@ window.focusUI=(()=>{
   }
   open('Meditation guidance','prepareFocus')
   guideButtons()
+  if(mode){
+   $('#guideInfo').after(Object.assign(document.createElement('p'),{textContent:'No holds. Breathe at your own pace and ignore the rhythm whenever you like.'}))
+   option('#fpContent','Done',()=>panel.close()).className='applyFocus'
+   return
+  }
   content.insertAdjacentHTML('beforeend','<label id="pauseChoice">Include a 3-second hold<input id="hold" type="checkbox"></label><p>Breathe in for 4 seconds and out for 4. Skip the hold or return to your own rhythm whenever you like.</p>')
   $('#hold').checked=hold
   $('#hold').onchange=e=>{
@@ -189,11 +214,11 @@ window.focusUI=(()=>{
  guideButton.id='guideMode';guideButton.onclick=()=>preparation(false)
  $('#sound').before(guideButton)
  Array.from($('#kinds').children).forEach((b,i)=>b.onclick=()=>choose(i))
- const oldBegin=$('#begin').onclick,oldDuration=$('#duration').onclick,oldSound=$('#sound').onclick
- $('#begin').onclick=()=>mode?oldBegin():med()&&!read('metMio',false)?preparation(true):startSession()
- $('#duration').onclick=()=>mode?oldDuration():lengths()
- $('#sound').onclick=()=>mode?oldSound():mixer()
+ $('#begin').onclick=()=>!mode&&med()&&!read('metMio',false)&&$('#showPet').checked?preparation(true):startSession()
+ $('#duration').onclick=()=>lengths()
+ $('#sound').onclick=mixer
  function mixer(){
+  const presets=soundSets[mode]
   backup={mix:JSON.parse(JSON.stringify(mix)),guidance}
   open('Soundscape','mixer')
   content.innerHTML='<div id="mixPresets" class="fpGrid"></div><div class="mixHead"><h3>Your mix</h3><button id="defaults">Restore defaults</button></div><div id="tracks"></div><div id="mixError" role="status"></div><div id="mixFoot"><button id="silence"></button><button class="applyFocus" id="applyMix">Save and Apply</button></div>'
@@ -243,7 +268,7 @@ window.focusUI=(()=>{
   track('ambient','Ambient');track('master','Master')
   $('#silence').onclick=()=>{soundGate.toggle();display()}
   $('#applyMix').onclick=()=>{
-   save('mix',mix);if(med())save('guidance',guidance)
+   save(key('mix'),mix);if(med())save(key('guidance'),guidance)
    backup=null;panel.close()
   }
   display()
@@ -252,7 +277,7 @@ window.focusUI=(()=>{
  const prompts=['Feel the support beneath you.','Let your breath move easily.','When your attention wanders, gently return to your breath.','Choose one thing you’d like to give your attention to.','Notice the room around you. Take your time.']
  // Elapsed session time drives the pet, halo and all voice parameters.
  function cycle(t){
-  const rest=hold?3:0
+  const rest=!mode&&hold?3:0
   const p=t%(8+rest)
   const up=p<4,waiting=p>=4&&p<4+rest
   const f=up?p/4:waiting?1:1-(p-4-rest)/4
@@ -325,14 +350,31 @@ window.focusUI=(()=>{
   const key=playing+'-'+done+'-'+guidance
   if(key!==previous){previous=key;update()}
   const left=total()-elapsed
-  if(ctx&&left<4)curve(master.gain,playing?mix.master/100*left/4:0)
+  if(ctx&&left<(sleep()?40:4)&&playing)curve(master.gain,mix.master/100*fade())
+  if(mode){
+   const guided=guidance!=='Silent'&&!done
+   const step=cycle(elapsed*(sleep()?.75:.9))
+   const quiet=reduce.matches||$('#motion').checked
+   halo.toggleAttribute('hidden',!guided)
+   $('#guideMode').hidden=done
+   if(!document.hidden&&$('#black').hidden){
+    if(guided){
+     paint(quiet?0:elapsed*(sleep()?.3:.6),quiet?.55:step.level)
+     halo.style.opacity=sleep()?.38:.7
+    }
+    mio.cue(playing&&guided?step.label:'rest',guided?step.level:0)
+   }
+   if(playing&&guidance==='Audio')playBreath(step,sleep()?.36:.65)
+   else hush()
+   return
+  }
   $('#stage').hidden=!med()||done
   $('#guideMode').hidden=!med()||done
   body.classList.toggle('focusDone',done)
   if(done||!med()){
    $('#skipHold').hidden=true
    if(med())mio.cue('happy',0)
-   else mio.away()
+   else mio.cue('rest',0)
    halo.setAttribute('hidden','')
    if(done)textAt('#clock',med()?'':times[1]+' min completed')
    return
@@ -372,8 +414,20 @@ window.focusUI=(()=>{
   halo.setAttribute('hidden','');$('#stage').hidden=true
   body.classList.remove('focusDone');previous='';preview=false
   if(ctx){curve(master.gain,0,.08);for(const id of voices.keys())target(id,0)}
-  if(mode===0)homeLabels()
+  homeLabels()
  }
  home()
- return {home,prepareAudio,begin,tick,stop,transition:()=>lengths(true)}
+ function liquid(pop,amount){
+  if(soundGate.muted||!amount)return
+  unlock()
+  if(!ctx)return
+  const osc=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime
+  osc.frequency.setValueAtTime(pop?610:290,t)
+  osc.frequency.exponentialRampToValueAtTime(pop?230:560,t+(pop?.1:.22))
+  gain.gain.setValueAtTime(0,t)
+  gain.gain.linearRampToValueAtTime(.09*amount*mix.master/100,t+.023)
+  gain.gain.exponentialRampToValueAtTime(.0001,t+.38)
+  osc.connect(gain).connect(limiter);osc.start();osc.stop(t+.4)
+ }
+ return {liquid,home,prepareAudio,begin,tick,stop,transition:()=>lengths(true)}
 })()

@@ -51,8 +51,7 @@ input{accent-color:rgb(var(--tint))}
 #guide{font-size:clamp(16px,2.1svh,21px);line-height:1.45;text-wrap:balance}
 #phase:not(:empty){font-size:30px;font-weight:600;color:#efdafa;font-variant-numeric:tabular-nums}
 #clock{margin:0 0 18px;font-size:clamp(32px,5svh,58px)}
-[data-view=box] #clock,[data-view=sleep] #clock{font-size:21px;color:#bec6db}
-[data-view=box] #guide{font-size:26px}
+[data-view=sleep] #clock{font-size:21px;color:#bec6db}
 .tools{display:flex;justify-content:center;flex-wrap:wrap;margin:15px auto 0;gap:8px;align-items:center}
 .tools button,#restore{padding:0 16px}
 .tools #end{margin:0;background:transparent;border-color:transparent}
@@ -78,7 +77,6 @@ body.blackout{background:black}
  #guidance{min-height:4.6em}
  .running[data-view=sleep] #guidance:has(#guide:empty){min-height:2em}
  #hint{font-size:12px}
- .card:last-child:before{background-position:center 39%}
 }
 @media(max-width:380px){
  dialog{padding:15px}
@@ -104,10 +102,7 @@ body.blackout{background:black}
 #volume{height:44px}
 #choices button{gap:4px}
 #choices small{white-space:nowrap}
-.card:nth-child(2):after,.card:last-child:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#05081961,transparent 65%)}
 @media(max-width:680px){
- .card:last-child:before{background:linear-gradient(90deg,#421919 calc(100% - 135px),transparent calc(100% - 85px)),var(--art) right 35%/auto 145% no-repeat,#421919}
- .card:last-child:after{background:linear-gradient(90deg,#1d0d1766,transparent 75%)}
  .action{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 }
 @media(max-width:360px){#duration{padding:0 9px}#begin{padding:0 12px}.audioRow{flex-direction:column}#mute{width:100%}.audioRow label{width:100%}}

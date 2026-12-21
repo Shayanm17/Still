@@ -31,7 +31,7 @@ canvas{display:block;width:100%;height:100%;position:absolute}
 #duration{position:relative;font-size:15px;font-weight:550;padding:0 22px;gap:8px}
 #duration:before{content:"";position:absolute;left:0;height:40%;border-left:1px solid #fff4}
 #duration svg{width:16px}
-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--gap);width:100%;margin-top:clamp(24px,3.9svh,76px)}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);width:min(100%,860px);margin-top:clamp(24px,3.9svh,76px)}
 .card{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--round);flex-direction:column;align-items:flex-start;text-align:left;justify-content:flex-end;gap:4px;padding:clamp(16px,1.55vw,28px);height:clamp(145px,min(21svh,15vw),232px);background:#121623;border:1px solid #ffffff24}
 .card:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#05061566,transparent 44%),linear-gradient(transparent 46%,#04041166),var(--art) center/cover;z-index:-1;transition:transform 1.3s var(--ease)}
 .card strong{font-weight:600;letter-spacing:-.035em;font-size:clamp(22px,1.75vw,30px)}
@@ -61,9 +61,6 @@ input{width:22px;height:22px}
 .home,.session,dialog[open]{animation:enter .6s var(--ease)}
 @media(max-width:1000px){
  main{max-width:750px}
- nav{grid-template-columns:repeat(6,1fr)}
- .card{grid-column:span 2}
- .card:nth-last-child(-n+2){grid-column:span 3}
  .sky{height:min(34svh,380px)}
 }
 @media(max-width:680px){
@@ -76,11 +73,10 @@ input{width:22px;height:22px}
  #hello{margin-bottom:7px;font-size:14px}
  .sky{height:min(67vw,29svh);max-height:335px}
  .orb{max-height:96vw}
- nav{grid-template-columns:1fr 1fr;margin-top:18px;gap:11px}
- .card,.card:nth-last-child(-n+2){grid-column:auto;height:clamp(132px,34vw,190px);padding:14px}
- .card:last-child{grid-column:span 2;height:122px}
+ nav{margin-top:18px;gap:8px}
+ .card{min-width:0;height:clamp(112px,28vw,150px);padding:10px 8px}
  .card>svg{width:22px;height:22px}
- .card strong{font-size:20px}.card small{font-size:12px}
+ .card strong{font-size:clamp(16px,4.6vw,22px)}.card small{font-size:12px;line-height:1.28}
  .glass button{font-size:16px;padding:0 20px}
  #duration{padding:0 17px;font-size:14px}
  .action{position:sticky;bottom:0;order:4;z-index:2;width:100vw;padding:15px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#07090f 14%,var(--bg) 95%)}
@@ -90,15 +86,14 @@ input{width:22px;height:22px}
  .running main{min-height:calc(100svh - 85px)}
  #title{margin:0}
 }
-@media(max-width:360px){.glass button{padding:0 14px}.card{padding:11px}.card small{font-size:11px}}
+@media(max-width:360px){.glass button{padding:0 14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .static *{animation:none!important;transition:none!important}
 
 html{scroll-padding-bottom:125px}
 @media(min-width:1001px) and (max-height:750px){nav{margin-top:22px}.sky{height:35svh}}
 @media(min-width:681px) and (max-width:1000px){nav{margin-top:26px}}
-@media(max-width:680px){.action{margin-top:6px}.sky{overflow:clip;overflow-clip-margin:4vw}.orb{max-height:97vw}.card:last-child i{right:4%}}
-@media(max-width:360px){.card small{font-size:12px}.card{height:140px}}
+@media(max-width:680px){.action{margin-top:6px}.sky{overflow:clip;overflow-clip-margin:4vw}.orb{max-height:97vw}}
 @media(max-height:520px) and (orientation:landscape){.action{position:static;order:0}.sky,.running .sky{height:215px}}
 .orb{mask-image:radial-gradient(circle,#000 51%,transparent 70%)}
 @media(min-width:681px){.orb{max-height:88vw}}
@@ -109,9 +104,5 @@ html{scroll-padding-bottom:125px}
  .intro h1{max-width:none;font-size:clamp(24px,6.35vw,32px)}
  body:not(.running) main{padding-top:9px}
  .sky{height:min(65vw,27svh)}
- .card{height:clamp(124px,15svh,170px)}
- .card:last-child{height:72px;justify-content:center;padding-left:54px}
- .card:last-child>svg{left:16px;top:calc(50% - 11px)}
- .card:last-child i{top:calc(50% - 11px)}
  .action{padding-top:10px;margin-top:3px}
 }

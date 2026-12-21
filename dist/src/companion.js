@@ -1,105 +1,109 @@
-// One articulated character moves between the welcome, check-in and session.
 function makeCompanion(){
- const pet=document.createElement('div')
- pet.id='mio'
- pet.setAttribute('aria-hidden','true')
- pet.innerHTML=`<svg viewBox="0 0 160 170" xmlns="http://www.w3.org/2000/svg">
- <defs>
-  <radialGradient id="ceramic" cx=".62" cy=".2" r=".82">
-   <stop stop-color="#fff"/><stop offset=".45" stop-color="#e0edf7"/><stop offset=".78" stop-color="#a0bdd7"/><stop offset=".94" stop-color="#587699"/><stop offset="1" stop-color="#a6cfee"/>
-  </radialGradient>
-  <linearGradient id="joint" x2=".2" y2="1"><stop stop-color="#446385"/><stop offset=".42" stop-color="#8ba9ca"/><stop offset="1" stop-color="#d7efff"/></linearGradient>
-  <linearGradient id="rim" x2=".15" y2="1"><stop stop-color="#41566c"/><stop offset=".55" stop-color="#7089a4"/><stop offset="1" stop-color="#fff"/></linearGradient>
-  <radialGradient id="glassFace" cx=".6" cy=".1" r=".88"><stop stop-color="#314866"/><stop offset=".62" stop-color="#0b192e"/><stop offset=".89" stop-color="#071424"/><stop offset="1" stop-color="#203d58"/></radialGradient>
-  <radialGradient id="petShadow"><stop stop-color="#4288d9" stop-opacity=".42"/><stop offset="1" stop-color="#305aba" stop-opacity="0"/></radialGradient>
- </defs>
- <ellipse cx="80" cy="158" rx="59" ry="9" fill="url(#petShadow)"/>
- <g class="float">
-  <g class="torso">
-   <path fill="url(#ceramic)" d="M56 96Q43 124 48 149C50 162 65 161 73 154Q80 147 87 154C97 163 111 160 112 149Q117 125 104 96Z"/>
-   <path fill="url(#joint)" d="M52 105Q80 123 108 105L105 119Q80 130 55 119Z"/>
-   <circle cx="80" cy="130" r="5" fill="#7394b6"/><path d="M80 127v6m-3-3h6" stroke="#ddffff" stroke-width="2" stroke-linecap="round"/>
-   <path fill="url(#ceramic)" d="M51 111C39 106 29 134 39 137Q51 140 51 111"/>
-   <path class="hand" fill="url(#ceramic)" d="M107 111C120 106 132 134 121 137Q109 140 107 111"/>
-  </g>
-  <g class="neck">
-   <g class="head">
-    <g fill="url(#joint)"><rect x="4" y="46" width="22" height="42" rx="10"/><rect x="134" y="46" width="22" height="42" rx="10"/></g>
-    <rect x="12" y="10" width="136" height="106" rx="45" fill="url(#ceramic)" stroke="#d3efff" stroke-opacity=".6"/>
-    <path d="M27 33Q35 13 64 13H99Q120 13 131 26" stroke="#fff" stroke-opacity=".76" stroke-width="2" fill="none"/>
-    <g class="visor">
-     <rect x="24" y="24" width="112" height="79" rx="33" fill="url(#rim)"/>
-     <rect x="27" y="27" width="106" height="73" rx="31" fill="url(#glassFace)" stroke="#18283c" stroke-width="2"/>
-     <path d="M32 59Q32 31 60 31H98Q118 31 123 43Q73 35 32 59" fill="#c8eaff" opacity=".11"/>
-     <g class="gaze" fill="#b9f5ff">
-      <g class="blink"><g class="lids"><rect x="50" y="50" width="16" height="23" rx="7"/><rect x="94" y="50" width="16" height="23" rx="7"/></g></g>
-      <path class="joy" d="M50 64q8-16 16 0M94 64q8-16 16 0" fill="none" stroke="#b9f5ff" stroke-width="5.5" stroke-linecap="round"/>
-      <path class="smile" d="M72 79q8 9 16 0" fill="none" stroke="#d6fbff" stroke-width="4" stroke-linecap="round"/>
-      <ellipse class="puff" cx="80" cy="80" rx="5" ry="6"/>
-      <g fill="#f3a5bb" opacity=".67"><ellipse cx="47" cy="78" rx="6" ry="2.5"/><ellipse cx="113" cy="78" rx="6" ry="2.5"/></g>
-     </g>
-    </g>
-   </g>
-  </g>
- </g></svg>`
- const dock=document.createElement('div')
- dock.id='petDock'
- dock.innerHTML='<span id="welcome">Hi, I’m Mio!</span>'
- $('.sky').after(dock)
- const reduce=matchMedia('(prefers-reduced-motion: reduce)')
- const quiet=()=>reduce.matches||$('#motion').checked
- let reset,smile
- function center(){
-  for(const key of ['--lookX','--lookY','--turn','--nod','--roll'])pet.style.removeProperty(key)
+ const pet=document.createElement('button')
+ pet.id='mio';pet.type='button';pet.title='Mio · Drag or use arrow keys to move'
+ pet.innerHTML='<img alt="" draggable="false"><span>Hi, I’m Mio!</span>'
+ const img=pet.firstChild
+ const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('still-pet-'+k))??d}catch{return d}}
+ const store=(k,v)=>{try{localStorage.setItem('still-pet-'+k,JSON.stringify(v))}catch{}}
+ let pos=read('position',null),drag,last,hello,frame
+ const visible=$('#showPet'),size=$('#petSize'),motion=$('#petMotion')
+ visible.checked=read('visible',true);size.value=read('size',100);motion.checked=read('motion',true)
+ function prefs(){
+  pet.hidden=!visible.checked
+  pet.classList.toggle('still',!motion.checked)
+  pet.style.setProperty('--size',size.value/100)
+  $('#sizeValue').textContent=size.value+'%'
+  for(const [k,v] of Object.entries({size:size.value,motion:motion.checked,visible:visible.checked}))store(k,v)
+  layout()
  }
- function track(e){
-  if(quiet()||!pet.isConnected||pet.hidden||document.hidden||running&&!playing)return
-  const r=pet.getBoundingClientRect()
-  if(!r.width)return
-  const x=Math.tanh((e.clientX-r.left-r.width/2)/125),y=Math.tanh((e.clientY-r.top-r.height/2)/135)
-  pet.style.setProperty('--lookX',x*8+'px')
-  pet.style.setProperty('--lookY',y*5+'px')
-  pet.style.setProperty('--turn',x*19+'deg')
-  pet.style.setProperty('--nod',-y*13+'deg')
-  pet.style.setProperty('--roll',x*5+'deg')
-  clearTimeout(reset);reset=setTimeout(center,2600)
- }
- document.addEventListener('pointermove',track,{passive:true})
- document.addEventListener('pointerdown',e=>{
-  track(e)
-  if(e.target.closest('#mio')&&!running){
-   pet.classList.add('happy');clearTimeout(smile)
-   smile=setTimeout(()=>pet.classList.remove('happy'),1550)
+ visible.onchange=size.oninput=motion.onchange=prefs
+ $('#resetPet').onclick=()=>{pos=null;store('position',null);layout()}
+ function layout(){
+  if(pet.hidden||pet.parentNode!==body)return
+  const w=pet.offsetWidth,h=pet.offsetHeight,sky=$('.sky').getBoundingClientRect()
+  const style=getComputedStyle(pet)
+  const left=8+parseFloat(style.marginLeft),top=8+parseFloat(style.marginTop)
+  const maxX=innerWidth-w-8-parseFloat(style.marginRight),maxY=innerHeight-h-8-parseFloat(style.marginBottom)
+  const clamp=(n,a,b)=>Math.max(a,Math.min(n,b))
+  let x=clamp(pos?pos[0]*innerWidth:innerWidth/2+Math.min(innerWidth*.33,sky.height*.86)-w/2,left,maxX)
+  let y=clamp(pos?pos[1]*innerHeight:sky.top+sky.height*.62-h/2,top,maxY)
+  if(!drag){
+   const avoid=[...document.querySelectorAll('header,.action,nav,.controls,#restore,#title,.intro')].map(e=>e.getBoundingClientRect()).filter(r=>r.height)
+   const free=(a,b)=>avoid.every(r=>a+w<r.left||a>r.right||b+h<r.top||b>r.bottom)
+   if(!free(x,y)){
+    let best=Infinity
+    for(let b=top;b<=maxY;b+=8)for(let a=left;a<=maxX;a+=8){
+     const score=(a-x)**2+(b-y)**2
+     if(score<best&&free(a,b)){best=score;last=[a,b]}
+    }
+    if(best<Infinity)[x,y]=last
+   }
   }
- },{passive:true})
- document.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')center()})
- // A phone sends pointerleave immediately after a tap. Let the gaze settle first.
- document.addEventListener('touchstart',e=>{
-  if(e.touches.length===1)track(e.touches[0])
- },{passive:true})
- document.addEventListener('touchmove',e=>{
-  if(e.touches.length===1)track(e.touches[0])
- },{passive:true})
+  pet.lastChild.style.translate=Math.max(0,49-x-w/2)+Math.min(0,innerWidth-x-w/2-49)+'px 0'
+  pet.style.left=x-parseFloat(style.marginLeft)+'px';pet.style.top=y-parseFloat(style.marginTop)+'px'
+ }
+ function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(layout)}
+ for(const event of ['resize','scroll'])window.addEventListener(event,schedule,{passive:true})
+ new ResizeObserver(schedule).observe($('.sky'))
+ function greet(){
+  clearTimeout(hello);pet.classList.add('hello')
+  hello=setTimeout(()=>pet.classList.remove('hello'),3200)
+ }
+ pet.onpointerdown=e=>{
+  if(pet.parentNode!==body||!e.isPrimary)return
+  const r=pet.getBoundingClientRect()
+  drag={x:e.clientX,y:e.clientY,a:r.left,b:r.top}
+  pet.setPointerCapture(e.pointerId)
+ }
+ pet.onpointermove=e=>{
+  if(!drag||!e.isPrimary)return
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+  if(!drag.moved&&Math.hypot(dx,dy)<6)return
+  drag.moved=true
+  pos=[(drag.a+dx)/innerWidth,(drag.b+dy)/innerHeight];schedule()
+ }
+ pet.onlostpointercapture=()=>{
+  if(drag?.moved)savePosition()
+  else if(drag)greet()
+  drag=null;layout()
+ }
+ function savePosition(){
+  layout()
+  const r=pet.getBoundingClientRect()
+  pos=[r.left/innerWidth,r.top/innerHeight];store('position',pos)
+ }
+ pet.onkeydown=e=>{
+  if(e.key==='Enter'||e.key===' ')greet()
+  if(!e.key.startsWith('Arrow'))return
+  e.preventDefault()
+  const r=pet.getBoundingClientRect()
+  pos=[(r.left+({ArrowLeft:-20,ArrowRight:20}[e.key]||0))/innerWidth,(r.top+({ArrowUp:-20,ArrowDown:20}[e.key]||0))/innerHeight]
+  savePosition()
+ }
  function place(parent){
-  if(pet.parentNode===parent)return
-  center();pet.classList.remove('happy')
-  pet.dataset.face='rest';pet.style.setProperty('--lung','0')
-  parent.prepend(pet)
+  if(pet.parentNode!==parent)parent.append(pet)
+  pet.disabled=parent!==body
+  schedule()
  }
  function home(){
-  dock.hidden=mode!==0||running
-  if(!dock.hidden){pet.classList.remove('still');place(dock)}
+  place(body);cue('rest',0)
  }
  function cue(label,level){
-  dock.hidden=true
-  place($('#guidance'))
-  pet.dataset.face=label
-  pet.style.setProperty('--lung',quiet()?'0':level.toFixed(3))
-  pet.classList.toggle('still',!playing&&!done)
+  if(pet.parentNode!==body&&running)place(body)
+  const face=['Inhale','Hold','Exhale'].includes(label)?label.toLowerCase():mode===2?'exhale':'happy'
+  const path='assets/mio/'+selected().id+'-'+face+'.webp'
+  if(img.getAttribute('src')!==path)img.src=path
+  pet.style.setProperty('--lung',level.toFixed(3))
+  pet.classList.toggle('paused',running&&!playing)
  }
- function away(){
-  dock.hidden=true;pet.remove();pet.classList.remove('still')
- }
+ document.addEventListener('pointermove',e=>{
+  if(mode===2||drag||running||!motion.checked||pet.hidden||document.hidden)return
+  const r=pet.getBoundingClientRect()
+  pet.style.setProperty('--tilt',Math.max(-8,Math.min(8,(e.clientX-r.left-r.width/2)*.04))+'deg')
+ },{passive:true})
+ function away(){pet.classList.remove('hello');place(body)}
+ prefs();greet()
+
  function interview(content,minutes,audioOn,onFinish){
   let limit=minutes
   let guideAudio=audioOn
